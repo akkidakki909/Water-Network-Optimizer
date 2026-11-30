@@ -1,0 +1,1018 @@
+/* ==========================================================================
+   HYDROGRID SCADA DASHBOARD // DARK-SLATE THEME
+   Palette:
+   - Primary Background: #0b0f19
+   - Card Surfaces:      #111827
+   - Sub-surfaces:       #172033
+   - Borders:            #1f2937
+   - Borders Active:     #374151
+   - Text Primary:       #f9fafb
+   - Text Secondary:     #9ca3af
+   - Text Muted:         #6b7280
+   - Accent Emerald:     #10b981 (<75% nominal)
+   - Accent Amber:       #f59e0b (75-99% high load)
+   - Accent Crimson:     #ef4444 (100% bottleneck / burst)
+   - Accent Cyan:        #06b6d4 / #38bdf8 (telemetry / source)
+   ========================================================================== */
+
+:root {
+  --bg-app: #0b0f19;
+  --bg-card: #111827;
+  --bg-panel: #141d2f;
+  --bg-input: #090d16;
+  --border-dim: #1f2937;
+  --border-bright: #374151;
+  
+  --text-main: #f9fafb;
+  --text-dim: #9ca3af;
+  --text-muted: #6b7280;
+
+  --col-emerald: #10b981;
+  --col-emerald-glow: rgba(16, 185, 129, 0.25);
+  --col-amber: #f59e0b;
+  --col-amber-glow: rgba(245, 158, 11, 0.25);
+  --col-crimson: #ef4444;
+  --col-crimson-glow: rgba(239, 68, 68, 0.35);
+  --col-cyan: #38bdf8;
+  --col-indigo: #6366f1;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Header / SCADA Telemetry Bar
+   -------------------------------------------------------------------------- */
+.scada-header {
+  background: #080c14;
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pulse-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--col-emerald);
+  box-shadow: 0 0 10px var(--col-emerald);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.brand-text .system-tag {
+  display: block;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--col-cyan);
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.brand-text h1 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-main);
+}
+
+/* Navigation Tabs */
+.city-tabs {
+  display: flex;
+  gap: 8px;
+  background: #090e18;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-dim);
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tab-btn.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-bright);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.tab-badge {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: var(--col-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.tab-btn.active .tab-badge {
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.header-status {
+  display: flex;
+  gap: 12px;
+}
+
+.status-chip {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  background: #0f172a;
+  border: 1px solid var(--border-dim);
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--col-emerald);
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard Body & Tab System
+   -------------------------------------------------------------------------- */
+.dashboard-body {
+  padding: 18px 24px 40px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Layouts
+   -------------------------------------------------------------------------- */
+.pune-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.mumbai-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   SCADA Sidebar & Panels
+   -------------------------------------------------------------------------- */
+.scada-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-box, .scada-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 8px;
+}
+
+.panel-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background: #1e293b;
+  color: var(--col-cyan);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.panel-header h3 {
+  font-size: 12.5px;
+  letter-spacing: 0.8px;
+  color: var(--text-main);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.panel-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.control-group {
+  margin-bottom: 14px;
+}
+
+.control-group label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.control-group label .hint-text {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.scada-select, .scada-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  color: var(--text-main);
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: var(--font-family);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scada-select:focus, .scada-input:focus {
+  border-color: var(--col-cyan);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.scada-input.highlight-crimson {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.input-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Action Buttons */
+.action-btn-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.scada-btn {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  font-family: var(--font-mono);
+}
+
+.btn-primary {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #eff6ff;
+}
+.btn-primary:hover {
+  background: #2563eb;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-secondary {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+.btn-secondary:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: var(--col-crimson);
+  color: #fca5a5;
+}
+.btn-danger:hover {
+  background: var(--col-crimson);
+  color: #fff;
+  box-shadow: 0 0 14px var(--col-crimson-glow);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-bright);
+  color: var(--text-dim);
+}
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-main);
+}
+
+.btn-sm {
+  width: auto;
+  padding: 5px 12px;
+  font-size: 11.5px;
+}
+
+/* Legend Box */
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.legend-swatch.node-source { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+.legend-swatch.node-wtp    { background: #818cf8; }
+.legend-swatch.node-res    { background: #a78bfa; }
+.legend-swatch.node-ward   { background: #34d399; }
+.legend-swatch.util-green  { background: var(--col-emerald); }
+.legend-swatch.util-amber  { background: var(--col-amber); }
+.legend-swatch.util-red    { background: var(--col-crimson); box-shadow: 0 0 6px var(--col-crimson); }
+.legend-swatch.util-zero   { background: #475569; border: 1px dashed #94a3b8; }
+
+/* --------------------------------------------------------------------------
+   KPI Cards Grid
+   -------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 14px 18px;
+  position: relative;
+  overflow: hidden;
+  border-left: 3px solid var(--col-cyan);
+}
+
+.kpi-card:nth-child(2) { border-left-color: var(--col-indigo); }
+.kpi-card:nth-child(3) { border-left-color: var(--col-crimson); }
+.kpi-card:nth-child(4) { border-left-color: var(--col-emerald); }
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.kpi-value small {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.kpi-value.alert-text {
+  color: var(--col-crimson);
+}
+
+.kpi-value.state-text {
+  color: var(--col-emerald);
+}
+
+.kpi-subtext {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Alert Banner */
+.alert-banner {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid var(--col-crimson);
+  color: #fca5a5;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   Card Headers & Containers
+   -------------------------------------------------------------------------- */
+.scada-card {
+  margin-bottom: 20px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: #0d1322;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signal-glyph {
+  color: var(--col-cyan);
+}
+
+.card-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-tag, .badge-tag {
+  background: #1e293b;
+  color: var(--col-cyan);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+/* --------------------------------------------------------------------------
+   Interactive SVG Schematic
+   -------------------------------------------------------------------------- */
+.svg-canvas-wrap {
+  background: #080d1a;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+#network-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 480px;
+}
+
+/* Node styles */
+.node-circle {
+  transition: r 0.15s ease, stroke-width 0.15s ease;
+  cursor: pointer;
+}
+.node-circle:hover {
+  r: 18;
+  stroke-width: 2.5;
+}
+
+.node-text-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #fff;
+  pointer-events: none;
+}
+
+.node-text-name {
+  font-size: 10px;
+  font-family: var(--font-family);
+  fill: var(--text-dim);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Pipe line styles */
+.pipe-line {
+  cursor: pointer;
+  transition: stroke 0.15s, stroke-width 0.15s;
+}
+.pipe-line:hover {
+  stroke-width: 4 !important;
+  stroke: #fff !important;
+}
+
+.pipe-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-anchor: middle;
+  pointer-events: none;
+  font-weight: 600;
+}
+
+/* Canvas Tip */
+.canvas-footer-tip {
+  padding: 8px 16px;
+  background: #0d1424;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+/* Floating Tooltip */
+.scada-tooltip {
+  position: absolute;
+  background: #050811;
+  border: 1px solid var(--col-cyan);
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #fff;
+  pointer-events: none;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.8);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Dual-Solver Comparison Split View
+   -------------------------------------------------------------------------- */
+.close-x-btn {
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--text-dim);
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+.close-x-btn:hover {
+  color: #fff;
+  border-color: var(--col-crimson);
+}
+
+.compare-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  background: #0b1120;
+}
+
+.compare-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.compare-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 6px;
+}
+
+.compare-box-header h4 {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+/* --------------------------------------------------------------------------
+   SCADA Tables
+   -------------------------------------------------------------------------- */
+.table-card {
+  margin-bottom: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.scada-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.scada-table th {
+  background: #0d1424;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-bright);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+}
+
+.scada-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #141d2f;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.scada-table tbody tr:hover td {
+  background: #172238;
+}
+
+.scada-table .num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.scada-table .center {
+  text-align: center;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-nominal {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--col-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-high {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--col-amber);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-bottleneck {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid var(--col-crimson);
+  box-shadow: 0 0 6px var(--col-crimson-glow);
+}
+
+.badge-zero {
+  background: #1e293b;
+  color: var(--text-muted);
+  border: 1px solid #334155;
+}
+
+.row-bottleneck td {
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.action-inline-btn {
+  background: #1e293b;
+  border: 1px solid var(--border-bright);
+  color: #cbd5e1;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+.action-inline-btn:hover {
+  background: var(--col-crimson);
+  border-color: var(--col-crimson);
+  color: #fff;
+}
+
+/* Search input */
+.table-search {
+  width: 220px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+/* --------------------------------------------------------------------------
+   TAB 2: Mumbai BMC Layout Styles
+   -------------------------------------------------------------------------- */
+.scenario-form {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 14px;
+  align-items: flex-end;
+  padding: 16px;
+  background: #0d1424;
+}
+
+.scenario-field label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-main);
+  user-select: none;
+}
+
+.custom-checkbox input {
+  display: none;
+}
+
+.checkmark {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-input);
+  border-radius: 3px;
+  display: inline-block;
+  position: relative;
+}
+
+.custom-checkbox input:checked + .checkmark {
+  background: var(--col-cyan);
+  border-color: var(--col-cyan);
+}
+
+.custom-checkbox input:checked + .checkmark:after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid #000;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Mumbai 2-Column Grid */
+.mumbai-data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Horizontal CSS Bar Chart */
+.chart-scroll {
+  padding: 16px;
+  max-height: 460px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.bar-ward-label {
+  width: 55px;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.bar-track {
+  flex: 1;
+  height: 18px;
+  background: #090e18;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border-dim);
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+.bar-val-label {
+  width: 75px;
+  text-align: right;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Collapsible Model Accuracy Section */
+.collapsible-header {
+  cursor: pointer;
+  user-select: none;
+}
+.collapsible-header:hover {
+  background: #111a2e;
+}
+
+.toggle-icon {
+  display: inline-block;
+  transition: transform 0.2s ease;
+  color: var(--col-cyan);
+  font-size: 10px;
+}
+
+.model-metrics-card.open .toggle-icon {
+  transform: rotate(90deg);
+}
+
+.collapsible-content {
+  padding: 16px;
+  background: #0c1220;
+}
+
+.ml-plots-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.plot-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+}
+
+.plot-item img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: block;
+  margin-bottom: 8px;
+  transition: transform 0.15s ease;
+}
+
+.plot-item img:hover {
+  transform: scale(1.02);
+}
+
+.plot-cap {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  .pune-layout {
+    grid-template-columns: 1fr;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mumbai-data-grid {
+    grid-template-columns: 1fr;
+  }
+  .scenario-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .scada-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .ml-plots-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* backend status */
+.status-chip.chip-bad { color: #ff6b6b; border-color: #ff6b6b; }
+.status-chip.chip-bad .dot { background: #ff6b6b; box-shadow: none; }

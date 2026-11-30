@@ -1,0 +1,26 @@
+{
+  "unit": "MLD (million litres per day), scaled example",
+  "note": "Illustrative network. Source supplies, pipe capacities and costs are assumptions, not PMC data. Ward demand = population x 135 lpcd (CPHEEO norm), rounded.",
+  "nodes": [
+    {"id": 1,  "name": "Khadakwasla",       "type": "source",   "layer": 0},
+    {"id": 2,  "name": "Panshet",           "type": "source",   "layer": 0},
+    {"id": 3,  "name": "Varasgaon",         "type": "source",   "layer": 0},
+    {"id": 4,  "name": "Parvati WTP",       "type": "junction", "layer": 1},
+    {"id": 5,  "name": "Warje WTP",         "type": "junction", "layer": 1},
+    {"id": 6,  "name": "Vadgaon WTP",       "type": "junction", "layer": 1},
+    {"id": 7,  "name": "Central Reservoir", "type": "junction", "layer": 2},
+    {"id": 8,  "name": "West Reservoir",    "type": "junction", "layer": 2},
+    {"id": 9,  "name": "South Reservoir",   "type": "junction", "layer": 2},
+    {"id": 10, "name": "East Reservoir",    "type": "junction", "layer": 2},
+    {"id": 11, "name": "Aundh",             "type": "ward",     "layer": 3},
+    {"id": 12, "name": "Kothrud",           "type": "ward",     "layer": 3},
+    {"id": 13, "name": "Shivajinagar",      "type": "ward",     "layer": 3},
+    {"id": 14, "name": "Hadapsar",          "type": "ward",     "layer": 3},
+    {"id": 15, "name": "Bibwewadi",         "type": "ward",     "layer": 3},
+    {"id": 16, "name": "Dhankawadi",        "type": "ward",     "layer": 3},
+    {"id": 17, "name": "Warje",             "type": "ward",     "layer": 3},
+    {"id": 18, "name": "Kasba Peth",        "type": "ward",     "layer": 3},
+    {"id": 19, "name": "Sinhagad Road",     "type": "ward",     "layer": 3},
+    {"id": 20, "name": "Viman Nagar",       "type": "ward",     "layer": 3}
+  ]
+}

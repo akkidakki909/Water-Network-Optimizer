@@ -1,0 +1,4 @@
+Model,MAE,RMSE,R2
+LinearRegression,8195813.7,11122590.24,0.9828
+RandomForestRegressor,6887984.04,9512363.83,0.9874
+GradientBoostingRegressor,6254973.88,8564442.66,0.9898

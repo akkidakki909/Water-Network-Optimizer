@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HydroGrid // SCADA Network & Demand Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header / Navigation Bar -->
+  <header class="scada-header">
+    <div class="brand">
+      <div class="pulse-indicator online" title="SCADA Telemetry Active"></div>
+      <div class="brand-text">
+        <span class="system-tag">SCADA SYSTEM // CORE v2.4</span>
+        <h1>HYDROGRID WATER DISTRIBUTION CONSOLE</h1>
+      </div>
+    </div>
+
+    <!-- City Switcher Tabs -->
+    <nav class="city-tabs" role="tablist">
+      <button class="tab-btn active" id="tab-btn-pune" data-tab="tab-pune" role="tab" aria-selected="true">
+        <span class="tab-icon">⛭</span>
+        <span class="tab-title">Pune Hydraulic Network</span>
+        <span class="tab-badge">Topology Solver</span>
+      </button>
+      <button class="tab-btn" id="tab-btn-mumbai" data-tab="tab-mumbai" role="tab" aria-selected="false">
+        <span class="tab-icon">📊</span>
+        <span class="tab-title">Mumbai BMC Demand ML</span>
+        <span class="tab-badge">Census AI Forecast</span>
+      </button>
+    </nav>
+
+    <div class="header-status">
+      <span class="status-chip"><span class="dot"></span> C++ SOLVER: READY</span>
+      <span class="status-chip"><span class="dot"></span> ML ENGINE: LOADED</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-body">
+
+    <!-- ==================================================================== -->
+    <!-- TAB 1: PUNE NETWORK OPTIMIZATION -->
+    <!-- ==================================================================== -->
+    <section id="tab-pune" class="tab-pane active" role="tabpanel">
+      <div class="pune-layout">
+
+        <!-- Left SCADA Control Sidebar -->
+        <aside class="scada-sidebar">
+          <div class="panel-box">
+            <div class="panel-header">
+              <span class="panel-num">01</span>
+              <h3>FLOW ENGINE CONTROLS</h3>
+            </div>
+            
+            <div class="control-group">
+              <label for="algo-select">Routing Algorithm</label>
+              <select id="algo-select" class="scada-select">
+                <option value="dijkstra" selected>MCMF - Dijkstra (Min-Cost Max-Flow)</option>
+                <option value="dinic">Dinic (Max-Flow)</option>
+                <option value="ek">Edmonds-Karp (Max-Flow)</option>
+                <option value="spfa">MCMF - SPFA (Bellman-Ford-Moore)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="flow-cap-k">
+                Supply Cap <code>k</code> (MLD)
+                <span class="hint-text">(Leave empty for unconstrained)</span>
+              </label>
+              <input type="number" id="flow-cap-k" class="scada-input" placeholder="e.g. 250" min="1">
+            </div>
+
+            <div class="action-btn-row">
+              <button id="run-flow-btn" class="scada-btn btn-primary" type="button">
+                <span>▶ RUN FLOW SOLVER</span>
+              </button>
+              <button id="compare-btn" class="scada-btn btn-secondary" type="button">
+                <span>⇄ COMPARE (Dinic vs Dijkstra)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pipe Burst Simulator Panel -->
+          <div class="panel-box burst-panel">
+            <div class="panel-header">
+              <span class="panel-num">02</span>
+              <h3>PIPE BURST SIMULATOR</h3>
+            </div>
+            <p class="panel-desc">
+              Override pipe throughput to simulate burst isolation or pressure drop. Click any pipe on the graph to load coordinates.
+            </p>
+
+            <form id="burst-form" class="burst-controls">
+              <div class="input-grid-2">
+                <div class="control-group">
+                  <label for="burst-from">From Node</label>
+                  <input type="number" id="burst-from" class="scada-input" value="7" min="1" required>
+                </div>
+                <div class="control-group">
+                  <label for="burst-to">To Node</label>
+                  <input type="number" id="burst-to" class="scada-input" value="9" min="1" required>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="burst-cap">New Capacity (0 = Rupture / Full Isolation)</label>
+                <input type="number" id="burst-cap" class="scada-input highlight-crimson" value="0" min="0" required>
+              </div>
+
+              <div class="action-btn-row">
+                <button id="burst-submit-btn" class="scada-btn btn-danger" type="submit">
+                  <span>⚠ SIMULATE BURST</span>
+                </button>
+                <button id="burst-reset-btn" class="scada-btn btn-ghost" type="button">
+                  <span>↺ RESET NETWORK</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Legend Box -->
+          <div class="panel-box legend-box">
+            <div class="panel-header">
+              <span class="panel-num">03</span>
+              <h3>TELEMETRY LEGEND</h3>
+            </div>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="legend-swatch node-source"></span> Source Dam (L0)</div>
+              <div class="legend-item"><span class="legend-swatch node-wtp"></span> Treatment / WTP (L1)</div>
+              <div class="legend-item"><span class="legend-swatch node-res"></span> Reservoir / Tank (L2)</div>
+              <div class="legend-item"><span class="legend-swatch node-ward"></span> Demand Ward (L3)</div>
+              <div class="legend-item"><span class="legend-swatch util-green"></span> Nominal (&lt;75%)</div>
+              <div class="legend-item"><span class="legend-swatch util-amber"></span> High (75-99%)</div>
+              <div class="legend-item"><span class="legend-swatch util-red"></span> Bottleneck (100%)</div>
+              <div class="legend-item"><span class="legend-swatch util-zero"></span> Inactive / Zero Flow</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Main Viewport -->
+        <div class="scada-viewport">
+
+          <!-- Top KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card" id="kpi-flow-card">
+              <div class="kpi-label">TOTAL DELIVERED FLOW</div>
+              <div class="kpi-value"><span id="kpi-flow">0</span> <small>MLD</small></div>
+              <div class="kpi-subtext" id="kpi-flow-sub">Million Litres / Day</div>
+            </div>
+
+            <div class="kpi-card" id="kpi-cost-card">
+              <div class="kpi-label">TOTAL ROUTING COST</div>
+              <div class="kpi-value"><span id="kpi-cost">0</span> <small>Units</small></div>
+              <div class="kpi-subtext" id="kpi-cost-sub">Weighted Pumping Energy Cost</div>
+            </div>
+
+            <div class="kpi-card" id="kpi-bottlenecks-card">
+              <div class="kpi-label">SATURATED BOTTLENECKS</div>
+              <div class="kpi-value alert-text"><span id="kpi-bottlenecks">0</span> <small>Pipes</small></div>
+              <div class="kpi-subtext" id="kpi-bottlenecks-sub">Pipes operating at 100% capacity</div>
+            </div>
+
+            <div class="kpi-card" id="kpi-status-card">
+              <div class="kpi-label">GRID STATE</div>
+              <div class="kpi-value state-text" id="kpi-status">NORMAL</div>
+              <div class="kpi-subtext" id="kpi-status-sub">Dijkstra MCMF Active</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Bottleneck Alert Banner -->
+          <div id="bottleneck-banner" class="alert-banner" style="display:none;"></div>
+
+          <!-- Network Interactive SVG Canvas -->
+          <div class="scada-card svg-container">
+            <div class="card-bar">
+              <div class="card-title">
+                <span class="signal-glyph">◈</span> PUNE HYDRAULIC TOPOLOGY // INTERACTIVE SCHEMATIC
+              </div>
+              <div class="card-meta">
+                <span>Interactive Node Inspector</span>
+                <span class="meta-tag">Units: MLD</span>
+              </div>
+            </div>
+            
+            <div class="svg-canvas-wrap">
+              <svg id="network-svg" viewBox="0 0 960 550" preserveAspectRatio="xMidYMid meet"></svg>
+              <div id="graph-tooltip" class="scada-tooltip" style="display:none;"></div>
+            </div>
+            <div class="canvas-footer-tip">
+              <span>💡 Click any pipe to load into Burst Simulator. Hover over nodes or edges for live hydraulic details.</span>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Comparison Container (Hidden by default, shown on Compare) -->
+          <div id="compare-container" class="scada-card" style="display:none;">
+            <div class="card-bar">
+              <div class="card-title">
+                <span class="signal-glyph">⇄</span> DUAL-SOLVER COMPARISON: DINIC MAX-FLOW vs DIJKSTRA MIN-COST
+              </div>
+              <button id="close-compare-btn" class="close-x-btn" title="Close comparison view">✕ Close</button>
+            </div>
+            <div class="compare-split-grid" id="compare-split-grid"></div>
+          </div>
+
+          <!-- Pipes Data Table -->
+          <div class="scada-card table-card">
+            <div class="card-bar">
+              <div class="card-title">
+                <span class="signal-glyph">≡</span> TELEMETRY TELEMETRIC CONDUIT LOG (EDGE UTILIZATION)
+              </div>
+              <div class="table-search-box">
+                <input type="text" id="pipe-search" class="scada-input table-search" placeholder="Filter node or pipe...">
+              </div>
+            </div>
+            <div class="table-scroll" id="pipes-table-wrap">
+              <table class="scada-table" id="pipes-table">
+                <thead>
+                  <tr>
+                    <th>From Node</th>
+                    <th>To Node</th>
+                    <th class="num">Flow</th>
+                    <th class="num">Capacity</th>
+                    <th class="num">Cost / Unit</th>
+                    <th class="num">Utilization</th>
+                    <th>Status</th>
+                    <th class="center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pipes-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div> <!-- /pune-viewport -->
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 2: MUMBAI BMC CENSUS ML FORECAST -->
+    <!-- ==================================================================== -->
+    <section id="tab-mumbai" class="tab-pane" role="tabpanel">
+      <div class="mumbai-layout">
+
+        <!-- Top Scenario Formulation Bar -->
+        <div class="scada-card scenario-bar">
+          <div class="card-bar">
+            <div class="card-title">
+              <span class="signal-glyph">⚙</span> MUMBAI BMC WARD WEATHER &amp; CALENDAR SCENARIO GENERATOR
+            </div>
+            <div class="card-meta">
+              <span class="meta-tag">Census 2011 + Open-Meteo GradientBoosting Model</span>
+            </div>
+          </div>
+
+          <form id="mumbai-predict-form" class="scenario-form">
+            <div class="scenario-field">
+              <label for="mumbai-date">Target Date</label>
+              <input type="date" id="mumbai-date" class="scada-input" value="2025-06-15" required>
+            </div>
+
+            <div class="scenario-field">
+              <label for="mumbai-temp">Mean Temp (°C)</label>
+              <input type="number" id="mumbai-temp" class="scada-input" value="32.5" step="0.1" min="10" max="50" required>
+            </div>
+
+            <div class="scenario-field">
+              <label for="mumbai-rain">Precipitation (mm)</label>
+              <input type="number" id="mumbai-rain" class="scada-input" value="0.0" step="0.1" min="0" max="300" required>
+            </div>
+
+            <div class="scenario-field checkbox-field">
+              <label class="custom-checkbox">
+                <input type="checkbox" id="mumbai-holiday">
+                <span class="checkmark"></span>
+                <span>Public Holiday</span>
+              </label>
+            </div>
+
+            <div class="scenario-action">
+              <button type="submit" id="mumbai-submit-btn" class="scada-btn btn-primary">
+                <span>⚡ GENERATE DEMAND FORECAST</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Mumbai KPI Summary -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">MUMBAI AGGREGATE DEMAND</div>
+            <div class="kpi-value"><span id="mumbai-total-ml">0.00</span> <small>ML</small></div>
+            <div class="kpi-subtext">Million Litres Daily Demand</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL PREDICTED VOLUME</div>
+            <div class="kpi-value"><span id="mumbai-total-litres">0</span> <small>Litres</small></div>
+            <div class="kpi-subtext">Sum across 24 Municipal Wards</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">HIGHEST DEMAND WARD</div>
+            <div class="kpi-value"><span id="mumbai-peak-ward">—</span></div>
+            <div class="kpi-subtext" id="mumbai-peak-val">0.00 ML</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">CITY COVERAGE</div>
+            <div class="kpi-value">24 <small>BMC Wards</small></div>
+            <div class="kpi-subtext">Greater Mumbai Municipal Corp</div>
+          </div>
+        </div>
+
+        <!-- 24-Ward Horizontal Distribution Chart & Data Table Split -->
+        <div class="mumbai-data-grid">
+          <!-- Horizontal CSS Bar Chart -->
+          <div class="scada-card chart-card">
+            <div class="card-bar">
+              <div class="card-title">
+                <span class="signal-glyph">📊</span> WARD DEMAND DISTRIBUTION (ML)
+              </div>
+              <div class="card-meta">
+                <span>Ranked by Daily Volume</span>
+              </div>
+            </div>
+            <div class="chart-scroll" id="mumbai-bars-wrap">
+              <!-- Rendered via script.js -->
+            </div>
+          </div>
+
+          <!-- 24-Ward Table -->
+          <div class="scada-card table-card">
+            <div class="card-bar">
+              <div class="card-title">
+                <span class="signal-glyph">≡</span> BMC 24-WARD CENSUS DEMAND BREAKDOWN
+              </div>
+              <div class="table-search-box">
+                <button id="sort-demand-btn" class="scada-btn btn-ghost btn-sm" type="button">⇅ Sort by Demand</button>
+              </div>
+            </div>
+            <div class="table-scroll" id="mumbai-table-wrap">
+              <table class="scada-table" id="mumbai-table">
+                <thead>
+                  <tr>
+                    <th>Ward</th>
+                    <th class="num">Population</th>
+                    <th class="num">Forecast (ML)</th>
+                    <th class="num">Demand (Litres)</th>
+                    <th class="num">Norm Rate (LPCD)</th>
+                  </tr>
+                </thead>
+                <tbody id="mumbai-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Model Accuracy Metrics -->
+        <div class="scada-card model-metrics-card">
+          <div class="card-bar collapsible-header" id="model-metrics-toggle">
+            <div class="card-title">
+              <span class="toggle-icon">▶</span>
+              <span>SCIENTIFIC ML BENCHMARK EVALUATION (3 TRAINED MODELS)</span>
+            </div>
+            <div class="card-meta">
+              <span class="badge-tag">Click to expand / collapse</span>
+            </div>
+          </div>
+          
+          <div id="model-metrics-content" class="collapsible-content" style="display:none;">
+            <p class="panel-desc">
+              Models trained on chronological 80/20 train-test splits using weather features, calendar cycles, and demographic density. Evaluated on unseen test horizon:
+            </p>
+            <div class="table-scroll">
+              <table class="scada-table" id="ml-metrics-table">
+                <thead>
+                  <tr>
+                    <th>Model Architecture</th>
+                    <th class="num">MAE (Litres)</th>
+                    <th class="num">RMSE (Litres)</th>
+                    <th class="num">R² Score</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ml-metrics-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Training Artifacts Previews -->
+            <div class="ml-plots-row">
+              <div class="plot-item">
+                <a href="/ml/predicted_vs_actual.png" target="_blank" title="Click to view full image">
+                  <img src="/ml/predicted_vs_actual.png" alt="Predicted vs Actual" loading="lazy">
+                </a>
+                <span class="plot-cap">Predicted vs Actual Demand</span>
+              </div>
+              <div class="plot-item">
+                <a href="/ml/model_comparison.png" target="_blank" title="Click to view full image">
+                  <img src="/ml/model_comparison.png" alt="Model Comparison" loading="lazy">
+                </a>
+                <span class="plot-cap">RMSE Benchmark Comparison</span>
+              </div>
+              <div class="plot-item">
+                <a href="/ml/feature_importance.png" target="_blank" title="Click to view full image">
+                  <img src="/ml/feature_importance.png" alt="Feature Importance" loading="lazy">
+                </a>
+                <span class="plot-cap">Feature Weights (GradientBoosting)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- /mumbai-layout -->
+    </section>
+
+  </main>
+
+  <!-- JavaScript Entry -->
+  <script src="script.js"></script>
+</body>
+</html>

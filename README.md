@@ -1,95 +1,70 @@
-# Water & Resource Distribution Network Optimizer — Week 2 (C++17)
+# Water Resource Distribution Network Optimizer
 
-Week 2 extends the C++ DSA engine with a demand-forecasting feature. Graph algorithms remain the core; forecasting estimates destination demand and passes the rounded estimate into the network optimizer.
+DSA course project. Models a city water network as a flow network and solves it two ways:
 
-## Project structure
+- **C++ flow engine (`cpp/`)**: Dinic's max flow, Edmonds-Karp (cross-check), min-cost max-flow with SPFA, and min-cost max-flow with Bellman-Ford potentials + Dijkstra. Multiple sources and sinks are handled with a super-source and super-sink.
+- **Python ML (`ml/`)**: forecasts daily ward-level water demand (Linear Regression, Random Forest, Gradient Boosting). Runs separately from the C++ engine for now.
 
-```text
-Water_Network_Optimizer_CPP_Week2/
-├── include/       # graph, max-flow, min-cost flow, and forecasting headers
-├── src/           # C++ implementations and demo main.cpp
-├── tests/         # graph algorithm tests and demand forecasting tests
-├── CMakeLists.txt
-└── README.md
+Read `ANTIGRAVITY_BRIEF.md` first if you are an AI coding assistant working on this repo.
+
+## Folder layout
+
+```
+cpp/        C++17 flow engine, tests/, data/pune_network.txt (example network)
+ml/         gen_data.py, build_real_dataset.py, train.py, requirements.txt
+docs/       planning documents (ML options, IEEE paper plan, burst reroute, data sources)
 ```
 
-## Requirements
+## Run the C++ part
 
-- A C++17 compiler such as MinGW-w64 `g++`, `clang++`, or Visual Studio C++ tools.
-- No third-party libraries are required.
+From inside `cpp/`:
 
-Check that `g++` is installed:
-
-```bash
-g++ --version
+```
+g++ -std=c++17 -Wall -Wextra -o app main.cpp graph.cpp dinic.cpp edmonds_karp.cpp mcmf_spfa.cpp mcmf_dijkstra.cpp multi.cpp io.cpp
+./app data/pune_network.txt maxflow
+./app data/pune_network.txt mcmf --algo spfa
+./app data/pune_network.txt mcmf --algo dijkstra --k 250
 ```
 
-## How to run on Windows (VS Code)
+On Windows PowerShell use `.\app.exe` instead of `./app` and `-o app.exe`.
 
-1. Extract the ZIP.
-2. Open the extracted `Water_Network_Optimizer_CPP_Week2` folder in VS Code.
-3. Select **Terminal → New Terminal**. Run commands from the project root (the folder containing `README.md`, `include`, `src`, and `tests`).
-4. Compile the demo:
+Tests (run from `cpp/`, paths are relative):
 
-```powershell
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o water_optimizer.exe
+```
+g++ -std=c++17 -Wall -Wextra -o test_runner tests/test_runner.cpp graph.cpp dinic.cpp edmonds_karp.cpp mcmf_spfa.cpp mcmf_dijkstra.cpp multi.cpp io.cpp
+./test_runner
 ```
 
-5. Run it:
+Input format: first line `N M`; then the number of sources, then one `node supply` line per source; then the number of sinks, then one `node demand` line per sink; then `M` lines `u v capacity cost`.
 
-```powershell
-.\water_optimizer.exe
+## Run the ML part
+
+From inside `ml/`:
+
+```
+pip install -r requirements.txt
+python build_real_dataset.py     # real ward populations + real weather, simulated demand
+python train.py
 ```
 
-The demo predicts demand for two zones from sample history, then runs Dinic maximum-flow and min-cost max-flow using the forecasts as destination demand limits.
+If the downloads fail, use `python gen_data.py` instead of the first command. Both write `data.csv`, which `train.py` reads. Outputs: `results.csv`, `best_model.joblib`, `predicted_vs_actual.png`, `model_comparison.png`, `feature_importance.png`.
 
-## How to run on Linux/macOS
+## Run the web dashboard
 
 From the project root:
 
-```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o water_optimizer
-./water_optimizer
+```
+pip install -r server/requirements.txt
+python server/app.py
 ```
 
-## Run tests
+Then open **http://127.0.0.1:5000**. The header chips show the real state of the C++ solver and the ML model; if the
+backend is not running (or the model cannot load) a red banner explains why. Opening `web/index.html` directly or via
+Live Server also works as long as `python server/app.py` is running.
 
-Compile and run the graph algorithm tests separately (do not include `src/main.cpp`):
+## Data honesty
 
-**Windows PowerShell**
-```powershell
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/flow_network.cpp src/dinic.cpp src/min_cost_flow.cpp src/network_builder.cpp tests/test_main.cpp -o water_tests.exe
-.\water_tests.exe
-```
-
-Compile and run the Week 2 forecasting tests:
-
-```powershell
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/demand_forecast.cpp tests/test_demand_forecast.cpp -o forecast_tests.exe
-.\forecast_tests.exe
-```
-
-On Linux/macOS, use the same compile commands but omit `.exe` from output names and run with `./water_tests` and `./forecast_tests`.
-
-Expected messages: `All 4 C++ tests passed.` and `All 4 demand forecasting tests passed.`
-
-## Optional CMake build
-
-```bash
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-
-## Week 2 feature: demand forecasting
-
-`demand_forecast.cpp` implements least-squares linear regression over `(time_step, demand)` observations. It returns the predicted demand, fitted slope/intercept, and a rounded non-negative integer demand limit for the graph optimizer. The included observations are synthetic examples.
-
-This is an interpretable forecasting **baseline**, not a Random Forest or production-grade model. In a later iteration, it can be compared with a richer model using realistic historical demand and prediction-error metrics. The core DSA remains adjacency-list graph representation, Dinic max-flow, min-cost max-flow, residual edges, and super-source/super-sink reduction.
-
-## Notes
-
-- Flow algorithms mutate residual capacities, so the demo builds a fresh network for each independent run.
-- Maximum flow maximizes quantity; min-cost max-flow minimizes cost for the maximum flow it can send.
-- Capacities and costs are integer units. This is a graph model, not a physical hydraulic simulation.
-- The min-cost flow implementation assumes no reachable negative-cost cycle in the initial network.
+- Ward populations (Census 2011) and weather are real when `build_real_dataset.py` works.
+- Ward demand is simulated from the CPHEEO norm of 135 litres per person per day plus weather and calendar effects. Nothing public gives real ward-level demand.
+- The Pune network in `cpp/data/pune_network.txt` is illustrative: supplies, capacities and costs are assumptions, not PMC data.
+- Label the dataset "semi-synthetic" in any report or slide.
