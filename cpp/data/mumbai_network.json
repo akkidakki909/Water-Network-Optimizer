@@ -1,0 +1,515 @@
+{
+ "city": "Mumbai (BMC)",
+ "unit": "MLD",
+ "note": "Ward demand = 2011 census population share of 4664 MLD. Lake supplies sum to 3975 MLD. Plants, hubs, pipes, capacities and costs are illustrative assumptions.",
+ "nodes": [
+  {
+   "id": 1,
+   "name": "Bhatsa",
+   "type": "source",
+   "layer": 0,
+   "amount": 1800
+  },
+  {
+   "id": 2,
+   "name": "Upper Vaitarna",
+   "type": "source",
+   "layer": 0,
+   "amount": 640
+  },
+  {
+   "id": 3,
+   "name": "Middle Vaitarna",
+   "type": "source",
+   "layer": 0,
+   "amount": 455
+  },
+  {
+   "id": 4,
+   "name": "Modak Sagar",
+   "type": "source",
+   "layer": 0,
+   "amount": 455
+  },
+  {
+   "id": 5,
+   "name": "Tansa",
+   "type": "source",
+   "layer": 0,
+   "amount": 455
+  },
+  {
+   "id": 6,
+   "name": "Vihar",
+   "type": "source",
+   "layer": 0,
+   "amount": 100
+  },
+  {
+   "id": 7,
+   "name": "Tulsi",
+   "type": "source",
+   "layer": 0,
+   "amount": 70
+  },
+  {
+   "id": 8,
+   "name": "Panjrapur WTP",
+   "type": "junction",
+   "layer": 1,
+   "amount": 0
+  },
+  {
+   "id": 9,
+   "name": "Pise WTP",
+   "type": "junction",
+   "layer": 1,
+   "amount": 0
+  },
+  {
+   "id": 10,
+   "name": "Bhandup WTP",
+   "type": "junction",
+   "layer": 1,
+   "amount": 0
+  },
+  {
+   "id": 11,
+   "name": "Central Hub",
+   "type": "junction",
+   "layer": 2,
+   "amount": 0
+  },
+  {
+   "id": 12,
+   "name": "South Hub",
+   "type": "junction",
+   "layer": 2,
+   "amount": 0
+  },
+  {
+   "id": 13,
+   "name": "Western Hub",
+   "type": "junction",
+   "layer": 2,
+   "amount": 0
+  },
+  {
+   "id": 14,
+   "name": "Eastern Hub",
+   "type": "junction",
+   "layer": 2,
+   "amount": 0
+  },
+  {
+   "id": 15,
+   "name": "A",
+   "type": "ward",
+   "layer": 3,
+   "amount": 69
+  },
+  {
+   "id": 16,
+   "name": "B",
+   "type": "ward",
+   "layer": 3,
+   "amount": 48
+  },
+  {
+   "id": 17,
+   "name": "C",
+   "type": "ward",
+   "layer": 3,
+   "amount": 62
+  },
+  {
+   "id": 18,
+   "name": "D",
+   "type": "ward",
+   "layer": 3,
+   "amount": 130
+  },
+  {
+   "id": 19,
+   "name": "E",
+   "type": "ward",
+   "layer": 3,
+   "amount": 147
+  },
+  {
+   "id": 20,
+   "name": "F/S",
+   "type": "ward",
+   "layer": 3,
+   "amount": 135
+  },
+  {
+   "id": 21,
+   "name": "F/N",
+   "type": "ward",
+   "layer": 3,
+   "amount": 198
+  },
+  {
+   "id": 22,
+   "name": "G/S",
+   "type": "ward",
+   "layer": 3,
+   "amount": 142
+  },
+  {
+   "id": 23,
+   "name": "G/N",
+   "type": "ward",
+   "layer": 3,
+   "amount": 225
+  },
+  {
+   "id": 24,
+   "name": "H/E",
+   "type": "ward",
+   "layer": 3,
+   "amount": 209
+  },
+  {
+   "id": 25,
+   "name": "H/W",
+   "type": "ward",
+   "layer": 3,
+   "amount": 115
+  },
+  {
+   "id": 26,
+   "name": "K/E",
+   "type": "ward",
+   "layer": 3,
+   "amount": 309
+  },
+  {
+   "id": 27,
+   "name": "K/W",
+   "type": "ward",
+   "layer": 3,
+   "amount": 281
+  },
+  {
+   "id": 28,
+   "name": "P/S",
+   "type": "ward",
+   "layer": 3,
+   "amount": 174
+  },
+  {
+   "id": 29,
+   "name": "P/N",
+   "type": "ward",
+   "layer": 3,
+   "amount": 353
+  },
+  {
+   "id": 30,
+   "name": "R/S",
+   "type": "ward",
+   "layer": 3,
+   "amount": 259
+  },
+  {
+   "id": 31,
+   "name": "R/C",
+   "type": "ward",
+   "layer": 3,
+   "amount": 211
+  },
+  {
+   "id": 32,
+   "name": "R/N",
+   "type": "ward",
+   "layer": 3,
+   "amount": 162
+  },
+  {
+   "id": 33,
+   "name": "L",
+   "type": "ward",
+   "layer": 3,
+   "amount": 338
+  },
+  {
+   "id": 34,
+   "name": "M/E",
+   "type": "ward",
+   "layer": 3,
+   "amount": 303
+  },
+  {
+   "id": 35,
+   "name": "M/W",
+   "type": "ward",
+   "layer": 3,
+   "amount": 154
+  },
+  {
+   "id": 36,
+   "name": "N",
+   "type": "ward",
+   "layer": 3,
+   "amount": 233
+  },
+  {
+   "id": 37,
+   "name": "S",
+   "type": "ward",
+   "layer": 3,
+   "amount": 279
+  },
+  {
+   "id": 38,
+   "name": "T",
+   "type": "ward",
+   "layer": 3,
+   "amount": 128
+  }
+ ],
+ "pipes": [
+  {
+   "from": 1,
+   "to": 8,
+   "cap": 1900,
+   "cost": 2
+  },
+  {
+   "from": 2,
+   "to": 9,
+   "cap": 700,
+   "cost": 2
+  },
+  {
+   "from": 3,
+   "to": 9,
+   "cap": 500,
+   "cost": 2
+  },
+  {
+   "from": 4,
+   "to": 10,
+   "cap": 500,
+   "cost": 2
+  },
+  {
+   "from": 5,
+   "to": 10,
+   "cap": 500,
+   "cost": 2
+  },
+  {
+   "from": 6,
+   "to": 10,
+   "cap": 120,
+   "cost": 1
+  },
+  {
+   "from": 7,
+   "to": 10,
+   "cap": 80,
+   "cost": 1
+  },
+  {
+   "from": 8,
+   "to": 13,
+   "cap": 1000,
+   "cost": 2
+  },
+  {
+   "from": 8,
+   "to": 11,
+   "cap": 900,
+   "cost": 3
+  },
+  {
+   "from": 9,
+   "to": 11,
+   "cap": 800,
+   "cost": 2
+  },
+  {
+   "from": 9,
+   "to": 13,
+   "cap": 300,
+   "cost": 3
+  },
+  {
+   "from": 10,
+   "to": 14,
+   "cap": 700,
+   "cost": 2
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "cap": 450,
+   "cost": 3
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "cap": 1300,
+   "cost": 1
+  },
+  {
+   "from": 11,
+   "to": 13,
+   "cap": 250,
+   "cost": 2
+  },
+  {
+   "from": 11,
+   "to": 14,
+   "cap": 250,
+   "cost": 2
+  },
+  {
+   "from": 12,
+   "to": 15,
+   "cap": 88,
+   "cost": 1
+  },
+  {
+   "from": 12,
+   "to": 16,
+   "cap": 63,
+   "cost": 2
+  },
+  {
+   "from": 12,
+   "to": 17,
+   "cap": 79,
+   "cost": 3
+  },
+  {
+   "from": 12,
+   "to": 18,
+   "cap": 161,
+   "cost": 1
+  },
+  {
+   "from": 12,
+   "to": 19,
+   "cap": 181,
+   "cost": 2
+  },
+  {
+   "from": 12,
+   "to": 20,
+   "cap": 167,
+   "cost": 3
+  },
+  {
+   "from": 12,
+   "to": 21,
+   "cap": 243,
+   "cost": 1
+  },
+  {
+   "from": 12,
+   "to": 22,
+   "cap": 175,
+   "cost": 2
+  },
+  {
+   "from": 12,
+   "to": 23,
+   "cap": 275,
+   "cost": 3
+  },
+  {
+   "from": 13,
+   "to": 24,
+   "cap": 256,
+   "cost": 1
+  },
+  {
+   "from": 13,
+   "to": 25,
+   "cap": 143,
+   "cost": 2
+  },
+  {
+   "from": 13,
+   "to": 26,
+   "cap": 376,
+   "cost": 3
+  },
+  {
+   "from": 13,
+   "to": 27,
+   "cap": 342,
+   "cost": 1
+  },
+  {
+   "from": 13,
+   "to": 28,
+   "cap": 214,
+   "cost": 2
+  },
+  {
+   "from": 13,
+   "to": 29,
+   "cap": 429,
+   "cost": 3
+  },
+  {
+   "from": 13,
+   "to": 30,
+   "cap": 316,
+   "cost": 1
+  },
+  {
+   "from": 13,
+   "to": 31,
+   "cap": 258,
+   "cost": 2
+  },
+  {
+   "from": 13,
+   "to": 32,
+   "cap": 199,
+   "cost": 3
+  },
+  {
+   "from": 14,
+   "to": 33,
+   "cap": 411,
+   "cost": 1
+  },
+  {
+   "from": 14,
+   "to": 34,
+   "cap": 369,
+   "cost": 2
+  },
+  {
+   "from": 14,
+   "to": 35,
+   "cap": 190,
+   "cost": 3
+  },
+  {
+   "from": 14,
+   "to": 36,
+   "cap": 285,
+   "cost": 1
+  },
+  {
+   "from": 14,
+   "to": 37,
+   "cap": 340,
+   "cost": 2
+  },
+  {
+   "from": 14,
+   "to": 38,
+   "cap": 159,
+   "cost": 3
+  }
+ ]
+}

@@ -68,3 +68,14 @@ Live Server also works as long as `python server/app.py` is running.
 - Ward demand is simulated from the CPHEEO norm of 135 litres per person per day plus weather and calendar effects. Nothing public gives real ward-level demand.
 - The Pune network in `cpp/data/pune_network.txt` is illustrative: supplies, capacities and costs are assumptions, not PMC data.
 - Label the dataset "semi-synthetic" in any report or slide.
+
+## Mumbai Network Builder (web/network.html)
+
+Open `http://localhost:5000/network.html` (or use the link in the console header). It loads the Mumbai network
+(`cpp/data/mumbai_network.json`: 7 lakes, 3 treatment plants, 4 hubs, 24 BMC wards). Edit any supply, ward demand,
+pipe capacity or cost and the C++ solver re-runs automatically (Dinic and min-cost max-flow). You can add nodes and
+pipes, delete them, or load the ML demand forecast into the ward demands.
+
+Data honesty: ward demand = 2011 census population share of BMC's reported city demand (4664 MLD); lake supplies sum
+to the reported 3975 MLD; the lake split, plants, hubs, pipes, capacities and costs are illustrative assumptions.
+Regenerate the files with `python cpp/data/make_mumbai.py`.

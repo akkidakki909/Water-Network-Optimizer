@@ -626,6 +626,56 @@ def api_predict_and_optimize():
     })
 
 
+# ---------------------------------------------------------------------------
+# Editable network (Mumbai): default network + live re-solve from JSON
+# ---------------------------------------------------------------------------
+
+@app.route('/api/network/default')
+def api_network_default():
+    return send_file(os.path.join(CPP_DIR, 'data', 'mumbai_network.json'), mimetype='application/json')
+
+
+@app.route('/api/solve', methods=['POST', 'OPTIONS'])
+def api_solve():
+    """Body: {nodes:[{id,type,amount}], pipes:[{from,to,cap,cost}], k}. Returns max-flow (Dinic) and min-cost (Dijkstra) results."""
+    if request.method == 'OPTIONS':
+        return '', 204
+    b = request.get_json(silent=True) or {}
+    try:
+        nodes, pipes, k = b['nodes'], b['pipes'], b.get('k')
+        ids = {int(n['id']) for n in nodes}
+        src = [(int(n['id']), int(n['amount'])) for n in nodes if n['type'] == 'source']
+        snk = [(int(n['id']), int(n['amount'])) for n in nodes if n['type'] == 'ward']
+        if not src or not snk or not pipes:
+            return jsonify({'error': 'Need at least one source, one ward and one pipe.'}), 400
+        if any(a < 0 for _, a in src + snk):
+            return jsonify({'error': 'Supply and demand must be >= 0.'}), 400
+        rows = []
+        for p in pipes:
+            u, v, c, w = int(p['from']), int(p['to']), int(p['cap']), int(p['cost'])
+            if u not in ids or v not in ids or c < 0 or w < 0:
+                return jsonify({'error': 'Invalid pipe %s -> %s.' % (u, v)}), 400
+            rows.append('%d %d %d %d' % (u, v, c, w))
+        lines = ['%d %d' % (max(ids), len(rows)), str(len(src))] + ['%d %d' % t for t in src] \
+            + [str(len(snk))] + ['%d %d' % t for t in snk] + rows
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False, dir=CPP_DIR) as tf:
+            tf.write('\n'.join(lines) + '\n')
+            tmp = tf.name
+        try:
+            out = {'maxflow': _enrich_flow(run_cli('dinic', k, net_file=tmp)),
+                   'mcmf': _enrich_flow(run_cli('dijkstra', k, net_file=tmp))}
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        return jsonify(out)
+    except (KeyError, TypeError, ValueError) as e:
+        return jsonify({'error': 'Bad request: %s' % e}), 400
+    except RuntimeError as e:
+        return jsonify({'error': str(e)}), 500
+
+
 if __name__ == '__main__':
     build_cli()
     app.run(host='127.0.0.1', port=5000, debug=False)

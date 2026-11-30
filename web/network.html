@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mumbai Network Builder</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="network.css">
+</head>
+<body>
+<header class="scada-header">
+  <div class="brand"><div class="pulse-indicator online"></div>
+    <div class="brand-text"><span class="system-tag">MUMBAI (BMC) // EDITABLE NETWORK</span><h1>NETWORK BUILDER</h1></div></div>
+  <a class="city-link" href="index.html">Back to console</a>
+</header>
+<main class="nb">
+  <p id="note" class="nb-note"></p>
+  <section class="tiles">
+    <div class="tile"><span>Max flow</span><b id="t-max">-</b></div>
+    <div class="tile"><span>Min-cost flow</span><b id="t-min">-</b></div>
+    <div class="tile"><span>Cost, max-flow routing</span><b id="t-cmax">-</b></div>
+    <div class="tile"><span>Cost, min-cost routing</span><b id="t-cmin">-</b></div>
+    <div class="tile"><span>Total demand</span><b id="t-dem">-</b></div>
+    <div class="tile"><span>Unmet demand</span><b id="t-short">-</b></div>
+  </section>
+  <section class="bar">
+    <label>View <select id="view"><option value="mcmf">Min-cost routing</option><option value="maxflow">Max-flow routing (Dinic)</option></select></label>
+    <label>Flow limit K <input id="k" type="number" min="0" placeholder="none"></label>
+    <span class="sep"></span>
+    <label>Date <input id="d" type="date"></label>
+    <label>Temp <input id="tp" type="number" value="30" step="0.5"></label>
+    <label>Rain <input id="rn" type="number" value="0" step="0.5"></label>
+    <label><input id="hol" type="checkbox"> Holiday</label>
+    <button id="ml">Load ML forecast into wards</button>
+    <button id="reset" class="ghost">Reset network</button>
+    <span id="msg" class="msg"></span>
+  </section>
+  <section class="grid">
+    <div class="card"><h2>Network <small>edge colour = utilisation, red = full</small></h2><div class="svgwrap"><svg id="svg"></svg></div></div>
+    <div class="side">
+      <div class="card"><h2>Add node</h2>
+        <div class="row"><input id="nn" placeholder="Name"><select id="nt"><option value="junction">Junction</option><option value="source">Source</option><option value="ward">Ward</option></select><input id="na" type="number" min="0" placeholder="MLD"><button id="addn">Add</button></div>
+        <h2>Add pipe</h2>
+        <div class="row"><select id="pf"></select><select id="pt"></select><input id="pc" type="number" min="0" placeholder="Capacity"><input id="pw" type="number" min="0" placeholder="Cost"><button id="addp">Add</button></div>
+      </div>
+      <div class="card"><h2>Wards <small>demand is editable</small></h2><div class="scroll"><table id="wt"></table></div></div>
+    </div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Sources and junctions</h2><div class="scroll"><table id="nt2"></table></div></div>
+    <div class="card"><h2>Pipes <small>capacity and cost are editable</small></h2><div class="scroll"><table id="pt2"></table></div></div>
+  </section>
+</main>
+<script src="network.js"></script>
+</body>
+</html>

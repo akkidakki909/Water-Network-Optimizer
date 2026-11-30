@@ -1016,3 +1016,6 @@ body {
 /* backend status */
 .status-chip.chip-bad { color: #ff6b6b; border-color: #ff6b6b; }
 .status-chip.chip-bad .dot { background: #ff6b6b; box-shadow: none; }
+
+.city-link{display:flex;flex-direction:column;gap:2px;padding:8px 16px;border:1px solid var(--col-emerald);border-radius:8px;color:var(--col-emerald);text-decoration:none;font-weight:600;font-size:13px}
+.city-link:hover{background:var(--col-emerald-glow)}
